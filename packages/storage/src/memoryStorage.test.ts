@@ -659,4 +659,101 @@ describe("memoryStorage", () => {
 			expect(hist[0]?.height).toBe(-1);
 		});
 	});
+
+	// --- Snapshot / restore ---
+
+	describe("snapshot / restore", () => {
+		it("restores UTXOs added after the snapshot", () => {
+			storage._test.utxo.add({
+				txid: txid("aa"),
+				vout: 0,
+				satoshis: 5000n,
+				scriptHash: sh("bb"),
+				height: 1,
+			});
+
+			const snap = storage.snapshot();
+			expect(storage.getUtxos(sh("bb"))).toHaveLength(1);
+
+			storage._test.utxo.add({
+				txid: txid("cc"),
+				vout: 0,
+				satoshis: 6000n,
+				scriptHash: sh("bb"),
+				height: 1,
+			});
+			expect(storage.getUtxos(sh("bb"))).toHaveLength(2);
+
+			storage.restore(snap);
+			expect(storage.getUtxos(sh("bb"))).toHaveLength(1);
+			expect(storage.getUtxos(sh("bb"))[0]?.satoshis).toBe(5000n);
+		});
+
+		it("restores removal of a UTXO present at snapshot time", () => {
+			storage._test.utxo.add({
+				txid: txid("aa"),
+				vout: 0,
+				satoshis: 5000n,
+				scriptHash: sh("bb"),
+				height: 1,
+			});
+			const snap = storage.snapshot();
+
+			storage._test.utxo.remove({ txid: txid("aa"), vout: 0 });
+			expect(storage.getUtxos(sh("bb"))).toHaveLength(0);
+
+			storage.restore(snap);
+			expect(storage.getUtxos(sh("bb"))).toHaveLength(1);
+		});
+
+		it("restores chain tip (headers) captured at snapshot time", () => {
+			storage._test.header.add({ hash: bhash("aa"), height: 5 });
+			const snap = storage.snapshot();
+
+			storage._test.header.add({ hash: bhash("bb"), height: 6 });
+			expect(storage.getTip()?.height).toBe(6);
+
+			storage.restore(snap);
+			expect(storage.getTip()?.height).toBe(5);
+		});
+
+		it("is repeatable from the same snapshot handle", () => {
+			const snap = storage.snapshot();
+
+			for (let i = 0; i < 3; i++) {
+				storage._test.utxo.add({
+					txid: txid("aa"),
+					vout: i,
+					satoshis: 1000n,
+					scriptHash: sh("bb"),
+					height: 1,
+				});
+				expect(storage.getUtxos(sh("bb"))).toHaveLength(1);
+				storage.restore(snap);
+				expect(storage.getUtxos(sh("bb"))).toHaveLength(0);
+			}
+		});
+
+		it("does not alias live state into the snapshot (deep clone)", () => {
+			storage._test.utxo.add({
+				txid: txid("aa"),
+				vout: 0,
+				satoshis: 5000n,
+				scriptHash: sh("bb"),
+				height: 1,
+			});
+			const snap = storage.snapshot();
+
+			// Mutating live storage must not change the captured snapshot.
+			storage._test.utxo.add({
+				txid: txid("cc"),
+				vout: 0,
+				satoshis: 9000n,
+				scriptHash: sh("bb"),
+				height: 1,
+			});
+			storage.restore(snap);
+			expect(storage.getUtxos(sh("bb"))).toHaveLength(1);
+		});
+	});
 });

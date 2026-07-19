@@ -524,4 +524,89 @@ describe("createNode", () => {
 			expect(utxos[0]?.satoshis).toBe(3000n);
 		});
 	});
+
+	describe("snapshot / restore", () => {
+		it("rewinds a submitted + mined transaction", () => {
+			const verifier = createTxVerifier({ standard: false });
+			const node = createNode({ verifier });
+			node.setChainTip(200, 1700000000);
+			addSeedUtxo(node);
+
+			const snap = node.snapshot();
+			expect(node.getUtxos(OP_TRUE_SH)).toHaveLength(1);
+
+			const { rawHex } = buildRawTx("aa".repeat(32), 0, 10000n);
+			expect(node.submitTransaction(rawHex).success).toBe(true);
+			node.mine();
+			// seed spent, two new outputs created
+			expect(node.getUtxos(OP_TRUE_SH)).toHaveLength(2);
+
+			node.restore(snap);
+			// back to just the seed UTXO
+			const utxos = node.getUtxos(OP_TRUE_SH);
+			expect(utxos).toHaveLength(1);
+			expect(utxos[0]?.satoshis).toBe(10000n);
+		});
+
+		it("restores the chain tip height", () => {
+			const node = createNode();
+			node.setChainTip(200, 1700000000);
+			const snap = node.snapshot();
+
+			node.setChainTip(300, 1700000600);
+			expect(node.getTip()?.height).toBe(300);
+
+			node.restore(snap);
+			expect(node.getTip()?.height).toBe(200);
+		});
+
+		it("is repeatable from one snapshot handle", () => {
+			const node = createNode();
+			node.setChainTip(200, 1700000000);
+			const snap = node.snapshot();
+
+			for (let i = 0; i < 3; i++) {
+				addSeedUtxo(node, `a${i}`.repeat(32));
+				expect(node.getUtxos(OP_TRUE_SH)).toHaveLength(1);
+				node.restore(snap);
+				expect(node.getUtxos(OP_TRUE_SH)).toHaveLength(0);
+			}
+		});
+	});
+
+	describe("block timestamp control", () => {
+		it("setNextBlockTimestamp sets the next block's timestamp without mining", () => {
+			const node = createNode();
+			node.setChainTip(200, 1700000000);
+			node.setNextBlockTimestamp(1900000000);
+			expect(node.getTip()?.timestamp).toBe(1700000000); // not mined yet
+			node.mine();
+			expect(node.getTip()?.timestamp).toBe(1900000000);
+		});
+
+		it("consumes the pending timestamp after one block", () => {
+			const node = createNode();
+			node.setChainTip(200, 1700000000);
+			node.setNextBlockTimestamp(1900000000);
+			node.mine();
+			expect(node.getTip()?.timestamp).toBe(1900000000);
+			node.mine(); // falls back to the monotonic default
+			expect(node.getTip()!.timestamp).toBeGreaterThan(1900000000);
+		});
+
+		it("mine() default never goes backwards from a future tip", () => {
+			const node = createNode();
+			node.setChainTip(200, 1782384635);
+			node.mine();
+			expect(node.getTip()!.timestamp).toBeGreaterThan(1782384635);
+		});
+
+		it("explicit mine(timestamp) overrides the pending value", () => {
+			const node = createNode();
+			node.setChainTip(200, 1700000000);
+			node.setNextBlockTimestamp(1900000000);
+			node.mine(1850000000);
+			expect(node.getTip()?.timestamp).toBe(1850000000);
+		});
+	});
 });

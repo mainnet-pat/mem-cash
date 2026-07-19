@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.7
+
+- Add `Node.snapshot()` / `Node.restore()` - capture and restore the full node state (chain + mempool); repeatable from a single snapshot handle.
+- Add `snapshot()` / `restore()` to storage and export the `StorageSnapshot` type; state is deep-cloned via `structuredClone`.
+- Add `Node.setNextBlockTimestamp()` - set the next mined block's timestamp without mining; consumed once by the following `mine()`.
+- `mine()`'s default timestamp is now monotonic - it never moves backwards from the current tip, keeping time-travelled chains consistent across auto-mines.
+
 ## 0.0.6
 
 - Export `getDustThreshold` - reusable token-aware dust calculator.
