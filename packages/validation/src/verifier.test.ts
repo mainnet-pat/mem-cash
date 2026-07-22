@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { OP_RETURN } from "./constants.js";
 import type { ChainState, SourceOutput, VerifyFailure, VerifySuccess } from "./types.js";
 import { createTxVerifier } from "./verifier.js";
+import { ConsensusBch2026 } from "@bitauth/libauth/build/lib/vm/instruction-sets/bch/2026/bch-2026-consensus.js";
 
 /** OP_1 locking script — always succeeds. */
 const OP_TRUE = Uint8Array.of(0x51);
@@ -314,5 +315,55 @@ describe("policy checks via verifier", () => {
 		if (!result.success) {
 			expect(result.error).toBe("absurdly-high-fee");
 		}
+	});
+});
+
+describe("consensus overrides", () => {
+	it("constructs scoped VMs without mutating libauth production defaults", () => {
+		const original = ConsensusBch2026.maximumBytecodeLength;
+		createTxVerifier({
+			vmVersion: "BCH_2026_05",
+			consensus: { maximumBytecodeLength: 1_000_000 },
+		});
+		expect(ConsensusBch2026.maximumBytecodeLength).toBe(original);
+	});
+
+	it("rejects invalid consensus limits", () => {
+		expect(() => createTxVerifier({
+			consensus: { maximumTransactionLengthBytes: 0 },
+		})).toThrow(/positive safe integer/);
+	});
+
+	it("accepts unlocking bytecode above BCH's 10KB limit when overridden", () => {
+		const payload = new Uint8Array(20_000);
+		const unlockingBytecode = new Uint8Array(3 + payload.length);
+		unlockingBytecode[0] = 0x4d; // OP_PUSHDATA2
+		new DataView(unlockingBytecode.buffer).setUint16(1, payload.length, true);
+		unlockingBytecode.set(payload, 3);
+		const lockingBytecode = Uint8Array.of(0x75, 0x51); // OP_DROP OP_TRUE
+		const parentTxid = "aa".repeat(32);
+		const { rawHex } = buildRawTx(
+			[{ parentTxid, vout: 0, unlockingBytecode }],
+			[
+				{ lockingBytecode: OP_TRUE, satoshis: 9_000_000n },
+				{ lockingBytecode: OP_TRUE, satoshis: 900_000n },
+			],
+		);
+		const sourceOutputs = [makeSourceOutput({ lockingBytecode, valueSatoshis: 10_000_000n })];
+
+		const defaultResult = createTxVerifier({ vmVersion: "BCH_2026_05", standard: false })
+			.verify(rawHex, sourceOutputs, DEFAULT_CHAIN_STATE);
+		expect(defaultResult.success).toBe(false);
+
+		const relaxedResult = createTxVerifier({
+			vmVersion: "BCH_2026_05",
+			standard: false,
+			consensus: {
+				maximumBytecodeLength: 1_000_000,
+				maximumStackItemLength: 1_000_000,
+				maximumTransactionLengthBytes: 10_000_000,
+			},
+		}).verify(rawHex, sourceOutputs, DEFAULT_CHAIN_STATE);
+		expect(relaxedResult.success).toBe(true);
 	});
 });
