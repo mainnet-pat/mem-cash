@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.0.9
+
+- Honor consensus overridden stack limit for token introspection
+
+## 0.0.8
+
+- Support consensus overrides
+
 ## 0.0.7
 
 - Add `Node.snapshot()` / `Node.restore()` - capture and restore the full node state (chain + mempool); repeatable from a single snapshot handle.

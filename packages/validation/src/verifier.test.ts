@@ -2,7 +2,7 @@ import { binToHex, encodeTransactionBch, hashTransactionUiOrder, hexToBin } from
 import { describe, expect, it } from "vitest";
 import { OP_RETURN } from "./constants.js";
 import type { ChainState, SourceOutput, VerifyFailure, VerifySuccess } from "./types.js";
-import { createTxVerifier } from "./verifier.js";
+import { createTxVerifier, createVmFacade } from "./verifier.js";
 import { ConsensusBch2026 } from "@bitauth/libauth/build/lib/vm/instruction-sets/bch/2026/bch-2026-consensus.js";
 
 /** OP_1 locking script — always succeeds. */
@@ -365,5 +365,52 @@ describe("consensus overrides", () => {
 			},
 		}).verify(rawHex, sourceOutputs, DEFAULT_CHAIN_STATE);
 		expect(relaxedResult.success).toBe(true);
+	});
+
+	it("applies the stack-item override to token commitment introspection", () => {
+		const commitment = new Uint8Array(1_364);
+		const category = new Uint8Array(32).fill(0xaa);
+		const token = { category, amount: 0n, nft: { capability: "mutable" as const, commitment } };
+		const transaction = {
+			version: 2,
+			inputs: [{
+				outpointTransactionHash: new Uint8Array(32), outpointIndex: 0,
+				unlockingBytecode: new Uint8Array(), sequenceNumber: 0xffffffff,
+			}],
+			outputs: [{ lockingBytecode: OP_TRUE, valueSatoshis: 9_000n, token }],
+			locktime: 0,
+		};
+		const lockingBytecode = Uint8Array.of(0x00, 0xcf, 0x75, 0x51); // OP_0 OP_UTXOTOKENCOMMITMENT OP_DROP OP_TRUE
+		const vm = createVmFacade("BCH_2026_05", false, {
+			maximumStackItemLength: 1_000_000,
+			maximumTokenCommitmentLength: 1_000_000,
+		});
+		expect(vm.verify({
+			transaction,
+			sourceOutputs: [{ lockingBytecode, valueSatoshis: 10_000n, token }],
+		})).toBe(true);
+	});
+
+	it("applies the stack-item override to bytecode introspection", () => {
+		const inspectedBytecode = new Uint8Array(20_000);
+		const transaction = {
+			version: 2,
+			inputs: [
+				{ outpointTransactionHash: new Uint8Array(32), outpointIndex: 0, unlockingBytecode: new Uint8Array(), sequenceNumber: 0xffffffff },
+				{ outpointTransactionHash: new Uint8Array(32), outpointIndex: 1, unlockingBytecode: inspectedBytecode, sequenceNumber: 0xffffffff },
+			],
+			outputs: [{ lockingBytecode: OP_TRUE, valueSatoshis: 9_000n }],
+			locktime: 0,
+		};
+		const lockingBytecode = Uint8Array.of(0x51, 0xca, 0x75, 0x51); // OP_1 OP_INPUTBYTECODE OP_DROP OP_TRUE
+		const vm = createVmFacade("BCH_2026_05", false, { maximumStackItemLength: 1_000_000 });
+		expect(vm.debugInput({
+			inputIndex: 0,
+			transaction,
+			sourceOutputs: [
+				{ lockingBytecode, valueSatoshis: 10_000n },
+				{ lockingBytecode: OP_TRUE, valueSatoshis: 10_000n },
+			],
+		}).success).toBe(true);
 	});
 });
