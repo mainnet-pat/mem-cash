@@ -1,25 +1,30 @@
 import {
-	binToHex,
-	conditionallyEvaluate,
-	createVirtualMachine,
-	createVirtualMachineBch2023,
-	createVirtualMachineBch2025,
-	createVirtualMachineBch2026,
-	createVirtualMachineBchSpec,
-	decodeTransactionBch,
-	encodeTransactionBch,
-	hashTransactionUiOrder,
-	hexToBin,
-	pushToStackChecked,
-	pushToStackVmNumber,
 	ripemd160,
 	secp256k1,
 	sha1,
 	sha256,
+} from "@bitauth/libauth/build/lib/crypto/default-crypto-instances.js";
+import { binToHex, hexToBin } from "@bitauth/libauth/build/lib/format/hex.js";
+import {
+	decodeTransactionBch,
+	encodeTransactionBch,
+	hashTransactionUiOrder,
+} from "@bitauth/libauth/build/lib/message/transaction-encoding.js";
+import type { Output } from "@bitauth/libauth/build/lib/message/transaction-types.js";
+import { createVirtualMachineBch2023 } from "@bitauth/libauth/build/lib/vm/instruction-sets/bch/2023/bch-2023-vm.js";
+import { createVirtualMachineBch2025 } from "@bitauth/libauth/build/lib/vm/instruction-sets/bch/2025/bch-2025-vm.js";
+import { createVirtualMachineBch2026 } from "@bitauth/libauth/build/lib/vm/instruction-sets/bch/2026/bch-2026-vm.js";
+import { createVirtualMachineBchSpec } from "@bitauth/libauth/build/lib/vm/instruction-sets/bch/spec/bch-spec-vm.js";
+import {
+	conditionallyEvaluate,
+	pushToStackChecked,
+	pushToStackVmNumber,
+} from "@bitauth/libauth/build/lib/vm/instruction-sets/common/combinators.js";
+import {
 	useTransactionOutput,
 	useTransactionUtxo,
-	type Output,
-} from "@bitauth/libauth";
+} from "@bitauth/libauth/build/lib/vm/instruction-sets/common/inspection.js";
+import { createVirtualMachine } from "@bitauth/libauth/build/lib/vm/virtual-machine.js";
 import { ConsensusBch2023 } from "@bitauth/libauth/build/lib/vm/instruction-sets/bch/2023/bch-2023-consensus.js";
 import { ConsensusBch2025 } from "@bitauth/libauth/build/lib/vm/instruction-sets/bch/2025/bch-2025-consensus.js";
 import { ConsensusBch2026 } from "@bitauth/libauth/build/lib/vm/instruction-sets/bch/2026/bch-2026-consensus.js";

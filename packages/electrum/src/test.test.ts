@@ -1,4 +1,6 @@
-import { binToHex, encodeTransactionBch, hexToBin, sha256 } from "@bitauth/libauth";
+import { sha256 } from "@bitauth/libauth/build/lib/crypto/default-crypto-instances.js";
+import { binToHex, hexToBin } from "@bitauth/libauth/build/lib/format/hex.js";
+import { encodeTransactionBch } from "@bitauth/libauth/build/lib/message/transaction-encoding.js";
 import type { Node } from "@mem-cash/core";
 import { createNode } from "@mem-cash/core";
 import { computeMedianTimePast, makeOutpointKey } from "@mem-cash/types";

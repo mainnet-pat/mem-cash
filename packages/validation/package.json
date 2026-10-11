@@ -1,6 +1,6 @@
 {
 	"name": "@mem-cash/validation",
-	"version": "0.0.9",
+	"version": "0.0.10",
 	"description": "Stateless BCH transaction evaluator with BCHN-compatible consensus and policy checks",
 	"type": "module",
 	"sideEffects": false,
@@ -37,6 +37,6 @@
 		"prepublishOnly": "tsc -b"
 	},
 	"dependencies": {
-		"@bitauth/libauth": "^3.1.0-next.8"
+		"@bitauth/libauth": "git+https://github.com/mainnet-pat/libauth.git#1cf4b432864b3a4ed9f33d1992355d7286f3dab8"
 	}
 }

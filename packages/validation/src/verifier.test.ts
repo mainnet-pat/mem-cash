@@ -1,4 +1,8 @@
-import { binToHex, encodeTransactionBch, hashTransactionUiOrder, hexToBin } from "@bitauth/libauth";
+import { binToHex, hexToBin } from "@bitauth/libauth/build/lib/format/hex.js";
+import {
+	encodeTransactionBch,
+	hashTransactionUiOrder,
+} from "@bitauth/libauth/build/lib/message/transaction-encoding.js";
 import { describe, expect, it } from "vitest";
 import { OP_RETURN } from "./constants.js";
 import type { ChainState, SourceOutput, VerifyFailure, VerifySuccess } from "./types.js";

@@ -1,4 +1,5 @@
-import { binToHex, hexToBin, sha256 } from "@bitauth/libauth";
+import { sha256 } from "@bitauth/libauth/build/lib/crypto/default-crypto-instances.js";
+import { binToHex, hexToBin } from "@bitauth/libauth/build/lib/format/hex.js";
 
 /** Reverse a Uint8Array (returns new array). */
 function reverseBytes(bytes: Uint8Array): Uint8Array {

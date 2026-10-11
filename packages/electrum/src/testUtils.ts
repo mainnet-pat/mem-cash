@@ -1,4 +1,7 @@
-import { bigIntToVmNumber, binToHex, NonFungibleTokenCapability, sha256 } from "@bitauth/libauth";
+import { sha256 } from "@bitauth/libauth/build/lib/crypto/default-crypto-instances.js";
+import { binToHex } from "@bitauth/libauth/build/lib/format/hex.js";
+import { NonFungibleTokenCapability } from "@bitauth/libauth/build/lib/message/transaction-types.js";
+import { bigIntToVmNumber } from "@bitauth/libauth/build/lib/vm/instruction-sets/common/instruction-sets-utils.js";
 
 /** Token data for a UTXO. */
 export interface TokenDetails {

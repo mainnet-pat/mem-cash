@@ -1,10 +1,9 @@
+import { sha256 } from "@bitauth/libauth/build/lib/crypto/default-crypto-instances.js";
+import { binToHex, hexToBin } from "@bitauth/libauth/build/lib/format/hex.js";
 import {
-	binToHex,
 	encodeTransactionBch,
 	hashTransactionUiOrder,
-	hexToBin,
-	sha256,
-} from "@bitauth/libauth";
+} from "@bitauth/libauth/build/lib/message/transaction-encoding.js";
 import type { SubmitSuccess } from "@mem-cash/core";
 import { createTxVerifier } from "@mem-cash/validation";
 import { describe, expect, it } from "vitest";

@@ -1,6 +1,6 @@
 {
 	"name": "@mem-cash/electrum",
-	"version": "0.0.9",
+	"version": "0.0.10",
 	"description": "Fulcrum-compatible Electrum Cash protocol handlers and dispatch for mem-cash",
 	"type": "module",
 	"sideEffects": false,
@@ -37,13 +37,13 @@
 		"prepublishOnly": "tsc -b"
 	},
 	"dependencies": {
-		"@bitauth/libauth": "^3.1.0-next.8",
-		"@mem-cash/core": "0.0.9",
-		"@mem-cash/storage": "0.0.9",
-		"@mem-cash/types": "0.0.9"
+		"@bitauth/libauth": "git+https://github.com/mainnet-pat/libauth.git#1cf4b432864b3a4ed9f33d1992355d7286f3dab8",
+		"@mem-cash/core": "0.0.10",
+		"@mem-cash/storage": "0.0.10",
+		"@mem-cash/types": "0.0.10"
 	},
 	"peerDependencies": {
-		"@mem-cash/validation": "0.0.9"
+		"@mem-cash/validation": "0.0.10"
 	},
 	"peerDependenciesMeta": {
 		"@mem-cash/validation": {

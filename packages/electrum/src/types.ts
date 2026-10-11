@@ -1,4 +1,4 @@
-import { isHex } from "@bitauth/libauth";
+import { isHex } from "@bitauth/libauth/build/lib/format/hex.js";
 import type { Node } from "@mem-cash/core";
 import type { BlockHeader, ScriptHash, Txid } from "@mem-cash/types";
 

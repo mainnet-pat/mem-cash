@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.0.10
+
+- Depend on the patched libauth build (`git+https://github.com/mainnet-pat/libauth.git#1cf4b432`)
+
 ## 0.0.9
 
 - Honor consensus overridden stack limit for token introspection

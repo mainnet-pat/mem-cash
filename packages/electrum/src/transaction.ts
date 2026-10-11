@@ -1,10 +1,6 @@
-import {
-	binToHex,
-	decodeTransactionBch,
-	hexToBin,
-	isHex,
-	lockingBytecodeToCashAddress,
-} from "@bitauth/libauth";
+import { lockingBytecodeToCashAddress } from "@bitauth/libauth/build/lib/address/locking-bytecode.js";
+import { binToHex, hexToBin, isHex } from "@bitauth/libauth/build/lib/format/hex.js";
+import { decodeTransactionBch } from "@bitauth/libauth/build/lib/message/transaction-encoding.js";
 import { computeTxMerkleBranch } from "@mem-cash/types";
 import {
 	ERR_BAD_REQUEST,

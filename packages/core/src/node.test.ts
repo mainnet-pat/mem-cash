@@ -1,11 +1,10 @@
+import { cashAddressToLockingBytecode } from "@bitauth/libauth/build/lib/address/locking-bytecode.js";
+import { sha256 } from "@bitauth/libauth/build/lib/crypto/default-crypto-instances.js";
+import { binToHex, hexToBin } from "@bitauth/libauth/build/lib/format/hex.js";
 import {
-	binToHex,
-	cashAddressToLockingBytecode,
 	encodeTransactionBch,
 	hashTransactionUiOrder,
-	hexToBin,
-	sha256,
-} from "@bitauth/libauth";
+} from "@bitauth/libauth/build/lib/message/transaction-encoding.js";
 import { createTxVerifier } from "@mem-cash/validation";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Node, SubmitSuccess } from "./node.js";

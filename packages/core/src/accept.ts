@@ -1,4 +1,5 @@
-import { binToHex, sha256 } from "@bitauth/libauth";
+import { sha256 } from "@bitauth/libauth/build/lib/crypto/default-crypto-instances.js";
+import { binToHex } from "@bitauth/libauth/build/lib/format/hex.js";
 import type {
 	MempoolTx,
 	MempoolTxScriptHashEntry,

@@ -1,4 +1,5 @@
-import type { decodeTransactionBch, Output } from "@bitauth/libauth";
+import type { decodeTransactionBch } from "@bitauth/libauth/build/lib/message/transaction-encoding.js";
+import type { Output } from "@bitauth/libauth/build/lib/message/transaction-types.js";
 
 /** Supported BCH virtual machine versions (matches libauth identifiers). */
 export type VmVersion = "BCH_2023_05" | "BCH_2025_05" | "BCH_2026_05" | "BCH_SPEC";

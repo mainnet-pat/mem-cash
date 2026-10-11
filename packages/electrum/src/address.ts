@@ -1,4 +1,6 @@
-import { binToHex, cashAddressToLockingBytecode, sha256 } from "@bitauth/libauth";
+import { cashAddressToLockingBytecode } from "@bitauth/libauth/build/lib/address/locking-bytecode.js";
+import { sha256 } from "@bitauth/libauth/build/lib/crypto/default-crypto-instances.js";
+import { binToHex } from "@bitauth/libauth/build/lib/format/hex.js";
 import * as scripthashHandlers from "./scripthash.js";
 import type { HandlerResult, ProtocolContext } from "./types.js";
 import { invalidParams } from "./types.js";

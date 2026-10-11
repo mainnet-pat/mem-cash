@@ -1,12 +1,11 @@
+import { cashAddressToLockingBytecode } from "@bitauth/libauth/build/lib/address/locking-bytecode.js";
+import { sha256 } from "@bitauth/libauth/build/lib/crypto/default-crypto-instances.js";
+import { binToHex, hexToBin } from "@bitauth/libauth/build/lib/format/hex.js";
+import { utf8ToBin } from "@bitauth/libauth/build/lib/format/utf8.js";
 import {
-	binToHex,
-	cashAddressToLockingBytecode,
 	decodeTransactionBch,
 	hashTransactionUiOrder,
-	hexToBin,
-	sha256,
-	utf8ToBin,
-} from "@bitauth/libauth";
+} from "@bitauth/libauth/build/lib/message/transaction-encoding.js";
 import type { StorageSnapshot, TestableStorage } from "@mem-cash/storage";
 import { createMemoryStorage } from "@mem-cash/storage";
 import type {
